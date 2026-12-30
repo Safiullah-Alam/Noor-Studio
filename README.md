@@ -18,7 +18,7 @@ A complete, production-ready ecommerce storefront and protected admin dashboard 
 - **UX Highlights**: Slide-over Cart Drawer, global Search Modal, Floating "Order on WhatsApp" button, toast notifications, and responsive mobile-first layouts.
 
 ### Admin Panel (`/admin`)
-- Protected via **Admin Password** (`VITE_ADMIN_PASSWORD` in `.env`, defaulting to `noorstudio2026` until customized) **or** optional **Supabase Auth** (email/password).
+- Protected via **Admin Password** (`VITE_ADMIN_PASSWORD` in `.env` / Vercel Environment Variables) **or** optional **Supabase Auth** (email/password).
 - Studio KPI cards: Total Products, Total Orders, Pending Orders, Gross Revenue.
 - **Product CRUD**: View, search, filter, add, edit, and delete products.
 - **Direct Multi-Image Upload**: Drag & drop or select multiple images; uploads straight to the public Supabase Storage bucket `product-images`, lets you pick the cover image, and saves public URLs in the `products` table.
@@ -72,7 +72,7 @@ Your existing `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 VITE_SUPABASE_URL=https://your-project-ref.supabase.co
 VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 VITE_ADMIN_PASSWORD=your-strong-admin-password
-VITE_WHATSAPP_NUMBER=923001234567
+VITE_WHATSAPP_NUMBER=923168925594
 ```
 
 ### 2. Supabase Database & Storage Setup

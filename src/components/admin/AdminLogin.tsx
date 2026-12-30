@@ -5,7 +5,7 @@ import { useAdminAuth } from '../../context/AdminAuthContext'
 import { BrandLogo } from '../BrandLogo'
 
 export function AdminLogin() {
-  const { loginWithPassword, loginWithSupabase, hasEnvPassword } = useAdminAuth()
+  const { loginWithPassword, loginWithSupabase } = useAdminAuth()
 
   const [mode, setMode] = useState<'password' | 'supabase'>('password')
   const [passcode, setPasscode] = useState('')
@@ -106,13 +106,6 @@ export function AdminLogin() {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                {!hasEnvPassword && (
-                  <p className="text-[11px] text-[#7c6f60] mt-2 leading-snug">
-                    Default password: <code className="bg-[#efe8dc] px-1.5 py-0.5 rounded text-[#181512]">noorstudio2026</code>. Set{' '}
-                    <code className="bg-[#efe8dc] px-1 rounded">VITE_ADMIN_PASSWORD</code> in{' '}
-                    <code className="bg-[#efe8dc] px-1 rounded">.env</code> to change it.
-                  </p>
-                )}
               </div>
 
               {error && (

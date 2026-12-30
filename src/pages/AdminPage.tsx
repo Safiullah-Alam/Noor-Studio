@@ -45,16 +45,36 @@ export function AdminPage() {
   const loadData = useCallback(async () => {
     setLoading(true)
     setDbError(null)
-    try {
-      const [prods, ords] = await Promise.all([fetchAdminProducts(), fetchOrders()])
-      setProducts(prods)
-      setOrders(ords)
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to connect to Supabase tables.'
-      setDbError(msg)
-    } finally {
-      setLoading(false)
+    const [prodsResult, ordsResult] = await Promise.allSettled([
+      fetchAdminProducts(),
+      fetchOrders(),
+    ])
+
+    const errors: string[] = []
+    if (prodsResult.status === 'fulfilled') {
+      setProducts(prodsResult.value)
+    } else {
+      const msg =
+        prodsResult.reason instanceof Error
+          ? prodsResult.reason.message
+          : 'Unable to load products table.'
+      errors.push(msg)
     }
+
+    if (ordsResult.status === 'fulfilled') {
+      setOrders(ordsResult.value)
+    } else {
+      const msg =
+        ordsResult.reason instanceof Error
+          ? ordsResult.reason.message
+          : 'Unable to load orders table.'
+      errors.push(msg)
+    }
+
+    if (errors.length > 0) {
+      setDbError(errors.join(' • '))
+    }
+    setLoading(false)
   }, [])
 
   useEffect(() => {

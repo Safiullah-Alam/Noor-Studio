@@ -118,3 +118,6 @@ drop policy if exists "Delete product-images" on storage.objects;
 create policy "Delete product-images"
   on storage.objects for delete
   using (bucket_id = 'product-images');
+
+-- Refresh PostgREST schema cache so the API recognizes new tables immediately
+notify pgrst, 'reload schema';
