@@ -1,7 +1,5 @@
 import {
   Check,
-  ChevronLeft,
-  ChevronRight,
   CreditCard,
   MessageCircle,
   Minus,
@@ -10,12 +8,11 @@ import {
   ShoppingBag,
   Sparkles,
   Truck,
-  X,
-  ZoomIn,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductCard } from '../components/ProductCard'
+import { ProductImageSlider } from '../components/ProductImageSlider'
 import { useCart } from '../context/CartContext'
 import { useToast } from '../context/ToastContext'
 import { STORE_CONFIG } from '../lib/config'
@@ -37,15 +34,12 @@ export function ProductDetailPage() {
   const [product, setProduct] = useState<Product | null>(null)
   const [related, setRelated] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
-  const [selectedIndex, setSelectedIndex] = useState(0)
   const [quantity, setQuantity] = useState(1)
-  const [lightboxOpen, setLightboxOpen] = useState(false)
 
   useEffect(() => {
     if (!id) return
     let active = true
     setLoading(true)
-    setSelectedIndex(0)
     setQuantity(1)
 
     Promise.all([fetchProductById(id), fetchStorefrontProducts()]).then(([single, all]) => {
@@ -68,9 +62,16 @@ export function ProductDetailPage() {
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-pulse">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-          <div className="aspect-[4/5] rounded-2xl bg-[#efe8dc]" />
-          <div className="space-y-4 py-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          <div className="lg:col-span-6 space-y-3">
+            <div className="aspect-[4/5] rounded-2xl bg-[#efe8dc]" />
+            <div className="flex gap-2.5">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="w-16 h-20 rounded-xl bg-[#efe8dc]" />
+              ))}
+            </div>
+          </div>
+          <div className="lg:col-span-6 space-y-4 py-4">
             <div className="h-4 w-28 bg-[#efe8dc] rounded" />
             <div className="h-10 w-3/4 bg-[#efe8dc] rounded" />
             <div className="h-8 w-40 bg-[#efe8dc] rounded" />
@@ -102,7 +103,6 @@ export function ProductDetailPage() {
     product.images && product.images.length > 0
       ? product.images
       : [getProductImage(product.images, 0)]
-  const activeImage = images[selectedIndex] || images[0]
   const discount = getEffectiveDiscount(product)
   const isOutOfStock = product.stock <= 0
   const maxQty = product.stock > 0 ? product.stock : 1
@@ -114,12 +114,29 @@ export function ProductDetailPage() {
     showToast(`Added ${quantity} × "${product.name}" to your bag`, 'success')
   }
 
-  const prevImage = () => setSelectedIndex((prev) => (prev - 1 + images.length) % images.length)
-  const nextImage = () => setSelectedIndex((prev) => (prev + 1) % images.length)
+  const sliderBadges = (
+    <>
+      {discount > 0 && (
+        <span className="inline-flex px-3 py-1 rounded-full bg-[#181512] text-[#dfc89d] text-xs font-semibold tracking-wider shadow-sm">
+          -{discount}% OFF
+        </span>
+      )}
+      {product.is_new && (
+        <span className="inline-flex px-3 py-1 rounded-full bg-[#fffdf9]/95 text-[#7d5b22] border border-[#c9a86a]/60 text-[10px] font-semibold uppercase tracking-[0.16em]">
+          New
+        </span>
+      )}
+      {bridal && !product.is_new && (
+        <span className="inline-flex px-3 py-1 rounded-full bg-[#f3e4df]/95 text-[#5b3d35] border border-[#d7b2a6]/60 text-[10px] font-semibold uppercase tracking-[0.16em]">
+          Bridal
+        </span>
+      )}
+    </>
+  )
 
   return (
     <div className="bg-[#faf7f2]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-12">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs text-[#6e655d] mb-6 sm:mb-8 overflow-x-auto whitespace-nowrap">
           <Link to="/" className="hover:text-[#9c7432]">
@@ -141,84 +158,13 @@ export function ProductDetailPage() {
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Gallery */}
-          <div className="lg:col-span-6 space-y-3.5">
-            <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[#f2ece1] border border-[#e6ddd0] shadow-[var(--shadow-card)] group">
-              <img
-                src={activeImage}
-                alt={product.name}
-                className="w-full h-full object-cover cursor-zoom-in transition-transform duration-500 group-hover:scale-[1.03]"
-                onClick={() => setLightboxOpen(true)}
-              />
-
-              {/* Badges */}
-              <div className="absolute top-4 left-4 flex flex-col gap-2">
-                {discount > 0 && (
-                  <span className="inline-flex px-3 py-1 rounded-full bg-[#181512] text-[#dfc89d] text-xs font-semibold tracking-wider shadow-sm">
-                    Save {discount}%
-                  </span>
-                )}
-                {product.is_new && (
-                  <span className="inline-flex px-3 py-1 rounded-full bg-[#fffdf9]/95 text-[#7d5b22] border border-[#c9a86a]/60 text-[11px] font-semibold uppercase tracking-[0.16em]">
-                    New Arrival
-                  </span>
-                )}
-                {bridal && (
-                  <span className="inline-flex px-3 py-1 rounded-full bg-[#f3e4df]/95 text-[#5b3d35] border border-[#d7b2a6]/60 text-[11px] font-semibold uppercase tracking-[0.16em]">
-                    Bridal Edit
-                  </span>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(true)}
-                className="absolute bottom-4 right-4 p-2.5 rounded-full bg-[#181512]/70 text-[#faf7f2] hover:bg-[#9c7432] transition-colors backdrop-blur-sm"
-                aria-label="Zoom image"
-              >
-                <ZoomIn className="w-4.5 h-4.5" />
-              </button>
-
-              {images.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={prevImage}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#fffdf9]/85 hover:bg-[#fffdf9] text-[#181512] flex items-center justify-center shadow-md transition-colors"
-                    aria-label="Previous image"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={nextImage}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#fffdf9]/85 hover:bg-[#fffdf9] text-[#181512] flex items-center justify-center shadow-md transition-colors"
-                    aria-label="Next image"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </>
-              )}
-            </div>
-
-            {images.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-1 subtle-scrollbar">
-                {images.map((img, i) => (
-                  <button
-                    key={`${img}-${i}`}
-                    type="button"
-                    onClick={() => setSelectedIndex(i)}
-                    className={`w-20 h-24 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${
-                      selectedIndex === i
-                        ? 'border-[#9c7432] ring-2 ring-[#c9a86a]/30'
-                        : 'border-[#e6ddd0] opacity-75 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
+          {/* Sequential Image Slider */}
+          <div className="lg:col-span-6">
+            <ProductImageSlider
+              images={images}
+              productName={product.name}
+              badges={sliderBadges}
+            />
           </div>
 
           {/* Info */}
@@ -227,6 +173,10 @@ export function ProductDetailPage() {
               <div className="flex items-center flex-wrap gap-2.5 mb-2">
                 <span className="text-[11px] uppercase tracking-[0.24em] text-[#9c7432] font-semibold">
                   {product.category}
+                </span>
+                <span className="text-[#d6c9b8]">•</span>
+                <span className="text-[11px] uppercase tracking-[0.18em] text-[#6e655d]">
+                  {bridal ? 'Bridal' : 'Non-Bridal'}
                 </span>
                 {product.is_cod_available && (
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#14783c] bg-[#1fa855]/10 border border-[#1fa855]/25 px-2.5 py-0.5 rounded-full">
@@ -264,7 +214,7 @@ export function ProductDetailPage() {
                 ) : product.stock <= 5 ? (
                   <span className="text-amber-700 inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
-                    Only {product.stock} left in our Karachi studio
+                    Only {product.stock} left in stock
                   </span>
                 ) : (
                   <span className="text-emerald-700 inline-flex items-center gap-1.5">
@@ -284,7 +234,7 @@ export function ProductDetailPage() {
             </div>
 
             {/* Quantity & CTAs */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-3 pt-1">
               {!isOutOfStock && (
                 <div className="flex items-center gap-4">
                   <span className="text-xs uppercase tracking-[0.18em] text-[#5c534a] font-medium">
@@ -342,7 +292,7 @@ export function ProductDetailPage() {
                 <div>
                   <p className="font-medium text-[#181512]">Nationwide Delivery &amp; COD</p>
                   <p className="text-xs text-[#6e655d] mt-0.5">
-                    Karachi: {STORE_CONFIG.deliveryEstimateKarachi} • Other cities:{' '}
+                    Karachi: {STORE_CONFIG.deliveryEstimateKarachi} • Nationwide:{' '}
                     {STORE_CONFIG.deliveryEstimateNationwide}. Free shipping above{' '}
                     {formatPKR(STORE_CONFIG.freeShippingThreshold)}.
                   </p>
@@ -351,7 +301,7 @@ export function ProductDetailPage() {
               <div className="flex items-start gap-3 pt-3 border-t border-[#efe7db]">
                 <CreditCard className="w-4.5 h-4.5 text-[#9c7432] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-[#181512]">Flexible Payment Options</p>
+                  <p className="font-medium text-[#181512]">Payment Methods</p>
                   <p className="text-xs text-[#6e655d] mt-0.5">
                     {product.is_cod_available ? 'Cash on Delivery, ' : ''}Bank Transfer, JazzCash
                     &amp; EasyPaisa.
@@ -361,10 +311,9 @@ export function ProductDetailPage() {
               <div className="flex items-start gap-3 pt-3 border-t border-[#efe7db]">
                 <ShieldCheck className="w-4.5 h-4.5 text-[#9c7432] shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-[#181512]">Signature Luxury Box &amp; Care</p>
+                  <p className="font-medium text-[#181512]">Signature Box &amp; Care</p>
                   <p className="text-xs text-[#6e655d] mt-0.5">
-                    Inspected before dispatch and packed in a protective keepsake box. Keep away
-                    from perfumes and moisture to preserve shine.
+                    Quality inspected before dispatch. Keep away from perfumes and moisture.
                   </p>
                 </div>
               </div>
@@ -374,14 +323,14 @@ export function ProductDetailPage() {
 
         {/* Related Products */}
         {related.length > 0 && (
-          <section className="mt-20 pt-14 border-t border-[#e6ddd0]">
-            <div className="flex items-end justify-between mb-8">
+          <section className="mt-16 sm:mt-20 pt-12 border-t border-[#e6ddd0]">
+            <div className="flex items-end justify-between mb-7">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.24em] text-[#9c7432] font-medium">
                   Complete the Look
                 </p>
                 <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#181512] mt-1">
-                  You May Also Adore
+                  You May Also Like
                 </h2>
               </div>
               <Link
@@ -391,7 +340,7 @@ export function ProductDetailPage() {
                 View All
               </Link>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
               {related.map((item) => (
                 <ProductCard key={item.id} product={item} />
               ))}
@@ -399,29 +348,6 @@ export function ProductDetailPage() {
           </section>
         )}
       </div>
-
-      {/* Lightbox */}
-      {lightboxOpen && (
-        <div
-          className="fixed inset-0 z-[70] bg-[#14110f]/94 flex items-center justify-center p-4"
-          onClick={() => setLightboxOpen(false)}
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxOpen(false)}
-            className="absolute top-5 right-5 p-2.5 rounded-full bg-white/10 text-white hover:bg-white/20"
-            aria-label="Close zoom view"
-          >
-            <X className="w-6 h-6" />
-          </button>
-          <img
-            src={activeImage}
-            alt={product.name}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[88vh] max-w-[92vw] object-contain rounded-xl shadow-2xl"
-          />
-        </div>
-      )}
     </div>
   )
 }

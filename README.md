@@ -18,7 +18,7 @@ A complete, production-ready ecommerce storefront and protected admin dashboard 
 - **UX Highlights**: Slide-over Cart Drawer, global Search Modal, Floating "Order on WhatsApp" button, toast notifications, and responsive mobile-first layouts.
 
 ### Admin Panel (`/admin`)
-- Protected via **Admin Password** (`VITE_ADMIN_PASSWORD` in `.env` / Vercel Environment Variables) **or** optional **Supabase Auth** (email/password).
+- Protected via **Admin Password** (`VITE_ADMIN_PASSWORD` in `.env` / Vercel Environment Variables — no hardcoded fallback password) **or** **Supabase Auth** (email/password, recommended for production).
 - Studio KPI cards: Total Products, Total Orders, Pending Orders, Gross Revenue.
 - **Product CRUD**: View, search, filter, add, edit, and delete products.
 - **Direct Multi-Image Upload**: Drag & drop or select multiple images; uploads straight to the public Supabase Storage bucket `product-images`, lets you pick the cover image, and saves public URLs in the `products` table.

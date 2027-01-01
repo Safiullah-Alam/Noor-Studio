@@ -24,7 +24,6 @@ export function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
-  const [usingFallback, setUsingFallback] = useState(false)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
   const initialCategory = searchParams.get('category') || 'All'
@@ -57,7 +56,6 @@ export function ShopPage() {
     fetchStorefrontProducts().then((res) => {
       if (!active) return
       setProducts(res.products)
-      setUsingFallback(res.usingFallback)
       setLoading(false)
     })
     return () => {
@@ -297,17 +295,6 @@ export function ShopPage() {
             </div>
           </div>
         </div>
-
-        {/* Active filter notice */}
-        {usingFallback && (
-          <div className="mb-6 px-4 py-3 rounded-xl bg-[#f3e4df]/70 border border-[#d7b2a6]/60 text-xs text-[#5b3d35]">
-            Displaying curated lookbook preview items. Add live products to Supabase from the{' '}
-            <a href="/admin" className="underline font-medium">
-              Admin Panel
-            </a>{' '}
-            to replace these automatically.
-          </div>
-        )}
 
         <div className="flex gap-8 items-start">
           {/* Desktop Sidebar */}

@@ -75,7 +75,7 @@ export function OrderSuccessPage() {
               </p>
               <p className="text-xs leading-relaxed">
                 {order.payment_method === 'Bank Transfer'
-                  ? `Meezan Bank • ${PAYMENT_DETAILS.bankTransfer.accountTitle} • Acct: ${PAYMENT_DETAILS.bankTransfer.accountNumber}`
+                  ? `${PAYMENT_DETAILS.bankTransfer.bankName} • ${PAYMENT_DETAILS.bankTransfer.accountTitle} • Acct: ${PAYMENT_DETAILS.bankTransfer.accountNumber}`
                   : order.payment_method === 'JazzCash'
                     ? `JazzCash • ${PAYMENT_DETAILS.jazzCash.accountTitle} • ${PAYMENT_DETAILS.jazzCash.number}`
                     : `EasyPaisa • ${PAYMENT_DETAILS.easyPaisa.accountTitle} • ${PAYMENT_DETAILS.easyPaisa.number}`}

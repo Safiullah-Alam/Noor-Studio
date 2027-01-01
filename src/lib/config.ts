@@ -1,37 +1,43 @@
+const envWhatsApp = (import.meta.env.VITE_WHATSAPP_NUMBER || '923168925594').replace(/[^\d]/g, '')
+
 export const STORE_CONFIG = {
   name: 'The Noor Studio',
   tagline: 'Timeless Pakistani Bridal & Fine Jewellery',
   city: 'Karachi',
   country: 'Pakistan',
-  whatsappNumber: import.meta.env.VITE_WHATSAPP_NUMBER || '923168925594',
+  whatsappNumber: envWhatsApp || '923168925594',
   displayPhone: '+92 316 8925594',
   email: 'hello@thenoorstudio.pk',
   instagramHandle: '@thenoorstudio.pk',
   instagramUrl: 'https://instagram.com/thenoorstudio.pk',
-  studioAddress: 'Clifton Block 4, Karachi, Pakistan (By Appointment)',
+  studioAddress: 'Clifton, Karachi, Pakistan (By Appointment)',
   hours: 'Mon – Sat: 12:00 PM – 9:00 PM PKT',
   shippingFee: 250,
-  freeShippingThreshold: 15000,
+  freeShippingThreshold: 10000,
   currency: 'PKR',
   currencySymbol: 'Rs.',
   deliveryEstimateKarachi: '1–2 working days',
   deliveryEstimateNationwide: '3–5 working days',
 } as const
 
+/**
+ * ⚠️ UPDATE THESE REAL PAYMENT DETAILS BEFORE LAUNCH
+ * Shown to customers during Checkout when they pick Bank Transfer, JazzCash, or EasyPaisa.
+ */
 export const PAYMENT_DETAILS = {
   bankTransfer: {
     bankName: 'Meezan Bank',
-    accountTitle: 'The Noor Studio',
-    accountNumber: '0123-0104567890',
-    iban: 'PK42MEZN0001230104567890',
+    accountTitle: 'Safiullah',
+    accountNumber: '99100114305722',
+    iban: 'PK63MEZN009900114305722',
   },
   jazzCash: {
     accountTitle: 'The Noor Studio',
-    number: '0300-1234567',
+    number: 'Not Available',
   },
   easyPaisa: {
-    accountTitle: 'The Noor Studio',
-    number: '0345-1234567',
+    accountTitle: 'Noreen',
+    number: '03168925594',
   },
 } as const
 
@@ -69,6 +75,30 @@ export const CATEGORY_SHOWCASE = [
     name: 'Bangles',
     subtitle: 'Kundan & Pearl Kangans',
     image: '/images/cat-bangles.png',
+    isBridal: false,
+  },
+  {
+    name: 'Rings',
+    subtitle: 'Polki & Statement Rings',
+    image: '/images/editorial-atelier.png',
+    isBridal: false,
+  },
+  {
+    name: 'Maang Tikka',
+    subtitle: 'Bridal & Festive Headpieces',
+    image: '/images/hero-bridal.png',
+    isBridal: true,
+  },
+  {
+    name: 'Pazaib & Anklets',
+    subtitle: 'Traditional Pearl Anklets',
+    image: '/images/cat-bangles.png',
+    isBridal: false,
+  },
+  {
+    name: 'Everyday Luxury',
+    subtitle: 'Subtle Fine Jewellery',
+    image: '/images/cat-necklaces.png',
     isBridal: false,
   },
 ] as const

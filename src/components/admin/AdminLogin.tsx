@@ -1,13 +1,15 @@
-import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, Lock, Mail } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Eye, EyeOff, KeyRound, Loader2, Lock, Mail } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAdminAuth } from '../../context/AdminAuthContext'
 import { BrandLogo } from '../BrandLogo'
 
 export function AdminLogin() {
-  const { loginWithPassword, loginWithSupabase } = useAdminAuth()
+  const { loginWithPassword, loginWithSupabase, hasEnvPassword } = useAdminAuth()
 
-  const [mode, setMode] = useState<'password' | 'supabase'>('password')
+  const [mode, setMode] = useState<'password' | 'supabase'>(
+    hasEnvPassword ? 'password' : 'supabase'
+  )
   const [passcode, setPasscode] = useState('')
   const [email, setEmail] = useState('')
   const [supaPassword, setSupaPassword] = useState('')
@@ -83,6 +85,17 @@ export function AdminLogin() {
 
           {mode === 'password' ? (
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
+              {!hasEnvPassword && (
+                <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+                  <span>
+                    Passcode sign-in requires <code className="font-semibold">VITE_ADMIN_PASSWORD</code>{' '}
+                    to be configured in your environment variables. Use the{' '}
+                    <strong>Supabase Auth</strong> tab or set the variable and redeploy.
+                  </span>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs uppercase tracking-[0.16em] text-[#5c534a] font-medium mb-1.5">
                   Admin Password
@@ -92,10 +105,12 @@ export function AdminLogin() {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
+                    autoComplete="current-password"
                     value={passcode}
                     onChange={(e) => setPasscode(e.target.value)}
                     placeholder="Enter admin password"
-                    className="w-full pl-10 pr-10 py-3 rounded-xl bg-white border border-[#dfd5c7] text-sm text-[#181512] focus:outline-none focus:border-[#9c7432]"
+                    disabled={!hasEnvPassword}
+                    className="w-full pl-10 pr-10 py-3 rounded-xl bg-white border border-[#dfd5c7] text-sm text-[#181512] focus:outline-none focus:border-[#9c7432] disabled:opacity-60"
                   />
                   <button
                     type="button"
@@ -116,7 +131,8 @@ export function AdminLogin() {
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#181512] hover:bg-[#9c7432] text-[#faf7f2] text-xs font-semibold uppercase tracking-[0.2em] transition-colors"
+                disabled={!hasEnvPassword}
+                className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#181512] hover:bg-[#9c7432] text-[#faf7f2] text-xs font-semibold uppercase tracking-[0.2em] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Lock className="w-4 h-4" />
                 Enter Admin Panel
@@ -133,6 +149,7 @@ export function AdminLogin() {
                   <input
                     type="email"
                     required
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@thenoorstudio.pk"
@@ -149,6 +166,7 @@ export function AdminLogin() {
                   <input
                     type="password"
                     required
+                    autoComplete="current-password"
                     value={supaPassword}
                     onChange={(e) => setSupaPassword(e.target.value)}
                     placeholder="Supabase Auth password"

@@ -31,8 +31,8 @@ export interface ProductsFetchResult {
 
 /**
  * Fetch products for the public storefront.
- * Falls back to curated lookbook items only if Supabase is unconfigured,
- * errors (e.g. table not yet created), or throws — ensuring the public site always renders cleanly.
+ * Always prioritizes real Supabase products. Falls back to sample items only
+ * when Supabase is unconfigured, unreachable, or has zero products yet.
  */
 export async function fetchStorefrontProducts(): Promise<ProductsFetchResult> {
   if (!isSupabaseConfigured) {
@@ -46,29 +46,32 @@ export async function fetchStorefrontProducts(): Promise<ProductsFetchResult> {
       .order('created_at', { ascending: false })
 
     if (error) {
-      console.warn('Supabase products query error, using lookbook preview:', error.message)
+      console.warn('Supabase products query error:', error.message)
       return { products: SAMPLE_PRODUCTS, usingFallback: true, error: error.message }
     }
 
     const normalized = (data ?? []).map((row) => normalizeProduct(row as Record<string, unknown>))
-    if (normalized.length === 0) {
-      return { products: SAMPLE_PRODUCTS, usingFallback: true, error: null }
+    if (normalized.length > 0) {
+      return { products: normalized, usingFallback: false, error: null }
     }
 
-    return { products: normalized, usingFallback: false, error: null }
+    return { products: SAMPLE_PRODUCTS, usingFallback: true, error: null }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unable to fetch products.'
-    console.warn('Supabase fetch failed, using lookbook preview:', message)
+    console.warn('Supabase fetch failed:', message)
     return { products: SAMPLE_PRODUCTS, usingFallback: true, error: message }
   }
 }
 
 /**
  * Fetch a single product by ID for ProductDetailPage.
+ * Prioritizes Supabase for real product IDs; resolves sample fallback only for `sample-*` IDs.
  */
-export async function fetchProductById(id: string): Promise<{ product: Product | null; usingFallback: boolean }> {
-  const sampleMatch = SAMPLE_PRODUCTS.find((p) => p.id === id)
-  if (sampleMatch) {
+export async function fetchProductById(
+  id: string
+): Promise<{ product: Product | null; usingFallback: boolean }> {
+  if (id.startsWith('sample-')) {
+    const sampleMatch = SAMPLE_PRODUCTS.find((p) => p.id === id) || null
     return { product: sampleMatch, usingFallback: true }
   }
 

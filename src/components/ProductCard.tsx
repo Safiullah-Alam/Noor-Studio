@@ -7,7 +7,6 @@ import {
   getEffectiveDiscount,
   getProductImage,
   getProductWhatsAppUrl,
-  isBridalCategory,
 } from '../lib/format'
 import type { Product } from '../types'
 
@@ -23,7 +22,6 @@ export function ProductCard({ product }: ProductCardProps) {
   const primaryImage = getProductImage(product.images, 0)
   const secondaryImage = product.images?.[1] || null
   const isOutOfStock = product.stock <= 0
-  const bridal = isBridalCategory(product.category)
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -34,7 +32,7 @@ export function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <article className="group flex flex-col bg-[#fffdf9] rounded-2xl border border-[#e6ddd0]/90 overflow-hidden shadow-[0_8px_28px_-18px_rgba(24,21,18,0.18)] hover:shadow-[0_18px_42px_-20px_rgba(24,21,18,0.24)] hover:border-[#c9a86a]/65 transition-all duration-300">
+    <article className="group flex flex-col h-full bg-[#fffdf9] rounded-2xl border border-[#e6ddd0] overflow-hidden shadow-[0_6px_22px_-16px_rgba(24,21,18,0.16)] hover:shadow-[0_16px_38px_-18px_rgba(24,21,18,0.22)] hover:border-[#c9a86a]/70 transition-all duration-300">
       {/* Image Frame */}
       <Link
         to={`/product/${product.id}`}
@@ -57,24 +55,12 @@ export function ProductCard({ product }: ProductCardProps) {
           />
         )}
 
-        {/* Top Badges */}
-        <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5 z-10">
-          {discount > 0 && (
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wider bg-[#181512] text-[#dfc89d] shadow-sm">
-              -{discount}% OFF
-            </span>
-          )}
-          {product.is_new && (
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-[0.14em] bg-[#fffdf9]/95 text-[#7d5b22] border border-[#c9a86a]/50 backdrop-blur-sm">
-              New
-            </span>
-          )}
-          {bridal && !product.is_new && (
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-[0.14em] bg-[#f3e4df]/95 text-[#5b3d35] border border-[#d7b2a6]/60 backdrop-blur-sm">
-              Bridal
-            </span>
-          )}
-        </div>
+        {/* Minimal Discount Badge */}
+        {discount > 0 && (
+          <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider bg-[#181512] text-[#dfc89d]">
+            -{discount}%
+          </span>
+        )}
 
         {/* Out of stock overlay */}
         {isOutOfStock && (
@@ -100,14 +86,14 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
       </Link>
 
-      {/* Details */}
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-[#9c7432] font-medium truncate">
+      {/* Clean Card Details */}
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <span className="text-[10px] uppercase tracking-[0.18em] text-[#9c7432] font-medium truncate">
             {product.category}
           </span>
           {product.is_cod_available && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#5c534a] bg-[#f2ece1] px-2 py-0.5 rounded-full shrink-0">
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#5c534a] shrink-0">
               <Truck className="w-3 h-3 text-[#9c7432]" />
               COD
             </span>
@@ -116,39 +102,39 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <Link
           to={`/product/${product.id}`}
-          className="font-serif text-lg sm:text-[1.22rem] leading-snug font-medium text-[#181512] hover:text-[#9c7432] transition-colors line-clamp-2 min-h-[2.6em]"
+          className="font-serif text-[1.08rem] sm:text-[1.18rem] leading-snug font-medium text-[#181512] hover:text-[#9c7432] transition-colors line-clamp-2 min-h-[2.5em]"
         >
           {product.name}
         </Link>
 
         {/* Price Row */}
-        <div className="mt-2.5 flex items-baseline flex-wrap gap-x-2.5 gap-y-0.5">
-          <span className="text-base sm:text-[1.06rem] font-semibold text-[#181512]">
+        <div className="mt-2 flex items-baseline flex-wrap gap-x-2 gap-y-0.5">
+          <span className="text-[0.95rem] sm:text-base font-semibold text-[#181512]">
             {formatPKR(product.price)}
           </span>
           {product.original_price && product.original_price > product.price && (
-            <span className="text-xs sm:text-sm text-[#9b9086] line-through">
+            <span className="text-xs text-[#9b9086] line-through">
               {formatPKR(product.original_price)}
             </span>
           )}
         </div>
 
-        {/* Bottom Actions */}
-        <div className="mt-4 pt-3.5 border-t border-[#efe7db] flex items-center gap-2">
+        {/* WhatsApp Action */}
+        <div className="mt-auto pt-3 flex items-center gap-2">
           <button
             type="button"
             onClick={handleAddToCart}
             disabled={isOutOfStock}
-            className="sm:hidden flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#181512] text-[#faf7f2] text-[11px] font-medium tracking-wider uppercase disabled:opacity-45"
+            className="sm:hidden inline-flex items-center justify-center p-2 rounded-lg bg-[#181512] text-[#faf7f2] disabled:opacity-45 shrink-0"
+            aria-label={`Add ${product.name} to bag`}
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            Add
           </button>
           <a
             href={getProductWhatsAppUrl(product)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-[#1fa855]/35 bg-[#1fa855]/[0.06] text-[#14783c] hover:bg-[#1fa855] hover:text-white hover:border-[#1fa855] text-[11px] font-medium tracking-wide transition-colors"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg border border-[#1fa855]/35 bg-[#1fa855]/[0.06] text-[#14783c] hover:bg-[#1fa855] hover:text-white hover:border-[#1fa855] text-[11px] font-medium transition-colors"
             title="Order via WhatsApp"
           >
             <MessageCircle className="w-3.5 h-3.5 shrink-0" />

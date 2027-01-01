@@ -9,7 +9,7 @@ import {
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
 const SESSION_KEY = 'noor-studio-admin-session'
-const ENV_ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || ''
+const ENV_ADMIN_PASSWORD = (import.meta.env.VITE_ADMIN_PASSWORD || '').trim()
 
 type AuthMode = 'password' | 'supabase' | null
 
@@ -38,7 +38,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     async function hydrateSession() {
       try {
         const storedMode = window.sessionStorage.getItem(SESSION_KEY)
-        if (storedMode === 'password') {
+        if (storedMode === 'password' && ENV_ADMIN_PASSWORD) {
           if (active) {
             setIsAuthenticated(true)
             setAuthMode('password')
@@ -70,12 +70,18 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const loginWithPassword = useCallback((password: string) => {
+    if (!ENV_ADMIN_PASSWORD) {
+      return {
+        success: false,
+        error:
+          'Passcode login is disabled because VITE_ADMIN_PASSWORD is not set. Add it to your environment variables or sign in using Supabase Auth.',
+      }
+    }
     const trimmed = password.trim()
-    const expected = ENV_ADMIN_PASSWORD || 'noorstudio2026'
     if (!trimmed) {
       return { success: false, error: 'Please enter the admin password.' }
     }
-    if (trimmed !== expected) {
+    if (trimmed !== ENV_ADMIN_PASSWORD) {
       return { success: false, error: 'Incorrect password. Please try again.' }
     }
     window.sessionStorage.setItem(SESSION_KEY, 'password')

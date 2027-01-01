@@ -1,6 +1,6 @@
 import { Menu, Search, ShieldCheck, ShoppingBag, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { STORE_CONFIG } from '../lib/config'
 import { BrandLogo } from './BrandLogo'
@@ -10,33 +10,49 @@ interface HeaderProps {
 }
 
 const NAV_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/shop', label: 'Shop' },
-  { to: '/shop?collection=bridal', label: 'Bridal Edit' },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/', label: 'Home', match: (path: string, search: string) => path === '/' && !search },
+  {
+    to: '/shop?collection=bridal',
+    label: 'Bridal',
+    match: (path: string, search: string) => path === '/shop' && search.includes('collection=bridal'),
+  },
+  {
+    to: '/shop?collection=non-bridal',
+    label: 'Non-Bridal',
+    match: (path: string, search: string) =>
+      path === '/shop' && search.includes('collection=non-bridal'),
+  },
+  {
+    to: '/shop',
+    label: 'Shop All',
+    match: (path: string, search: string) =>
+      path === '/shop' && !search.includes('collection=bridal') && !search.includes('collection=non-bridal'),
+  },
+  { to: '/about', label: 'About', match: (path: string) => path === '/about' },
+  { to: '/contact', label: 'Contact', match: (path: string) => path === '/contact' },
 ]
 
 export function Header({ onOpenSearch }: HeaderProps) {
   const { totalItems, openDrawer } = useCart()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const location = useLocation()
 
   return (
     <header className="sticky top-0 z-40 w-full">
       {/* Announcement Bar */}
-      <div className="bg-[#181512] text-[#e8d9b8] text-[11px] tracking-[0.18em] uppercase py-2 px-4 text-center">
+      <div className="bg-[#181512] text-[#e8d9b8] text-[10px] sm:text-[11px] tracking-[0.18em] uppercase py-2 px-4 text-center">
         <span className="inline-flex items-center justify-center gap-2 flex-wrap">
           <Sparkles className="w-3 h-3 text-[#c9a86a] shrink-0" />
           <span>
-            Cash on Delivery Nationwide • Free Shipping on Orders Above Rs.{' '}
+            Cash on Delivery Nationwide • Free Shipping Above Rs.{' '}
             {STORE_CONFIG.freeShippingThreshold.toLocaleString('en-PK')}
           </span>
         </span>
       </div>
 
       {/* Main Navigation */}
-      <div className="bg-[#faf7f2]/92 backdrop-blur-md border-b border-[#e6ddd0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-4">
+      <div className="bg-[#faf7f2]/95 backdrop-blur-md border-b border-[#e6ddd0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-4">
           {/* Mobile Menu Trigger */}
           <button
             type="button"
@@ -53,27 +69,28 @@ export function Header({ onOpenSearch }: HeaderProps) {
           </Link>
 
           {/* Desktop Links */}
-          <nav className="hidden lg:flex items-center gap-8" aria-label="Primary">
-            {NAV_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) =>
-                  `relative text-xs font-medium uppercase tracking-[0.18em] py-1 transition-colors ${
-                    isActive && link.to !== '/shop?collection=bridal'
-                      ? 'text-[#9c7432]'
-                      : 'text-[#292521] hover:text-[#9c7432]'
-                  }`
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
+          <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
+            {NAV_LINKS.map((link) => {
+              const active = link.match(location.pathname, location.search)
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className={`relative text-xs font-medium uppercase tracking-[0.16em] py-1 transition-colors ${
+                    active ? 'text-[#9c7432]' : 'text-[#292521] hover:text-[#9c7432]'
+                  }`}
+                >
+                  {link.label}
+                  {active && (
+                    <span className="absolute inset-x-0 -bottom-0.5 h-[1.5px] bg-[#c9a86a] rounded-full" />
+                  )}
+                </Link>
+              )
+            })}
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={onOpenSearch}
@@ -158,7 +175,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
             <div className="mt-auto p-5 bg-[#f2ece1]/70 border-t border-[#e6ddd0] text-xs text-[#6e655d] space-y-1">
               <p className="font-medium text-[#181512]">Karachi • Nationwide COD</p>
               <p>{STORE_CONFIG.displayPhone}</p>
-              <p>{STORE_CONFIG.instagramHandle}</p>
+              <p>{STORE_CONFIG.email}</p>
             </div>
           </aside>
         </div>
